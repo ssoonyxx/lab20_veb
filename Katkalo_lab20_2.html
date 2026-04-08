@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Лабораторна 20.2</title>
+</head>
+<body>
+    <h1>Результат у консолі</h1>
+
+    <script>
+        class GridElement {
+    constructor(name) { this.name = name; }
+    getOutput(isDay) { return 0; } // МВт (додатне - генерація, від'ємне - споживання)
+}
+
+class PowerPlant extends GridElement {
+    constructor(name, power) {
+        super(name);
+        this.power = power; // 1-100 МВт
+    }
+    getOutput() { return this.power; }
+}
+
+class SolarPanel extends GridElement {
+    constructor(name, dayPower) {
+        super(name);
+        this.dayPower = dayPower; // 1-5 МВт
+    }
+    getOutput(isDay) { return isDay ? this.dayPower : 0; }
+}
+
+class ResidentialBuilding extends GridElement {
+    constructor(name, apartments) {
+        super(name);
+        this.apartments = apartments; // до 400
+    }
+    getOutput(isDay) {
+        const consumptionPerApt = isDay ? 0.004 : 0.001; // кВт в МВт
+        return -(this.apartments * consumptionPerApt);
+    }
+}
+
+class PowerLine {
+    constructor(maxPower, pricePerMW) {
+        this.maxPower = maxPower;
+        this.pricePerMW = pricePerMW;
+    }
+}
+
+// Створюємо об'єкти
+const infrastructure = [
+    new PowerPlant("АЕС-1", 50),
+    new SolarPanel("Сонячне поле 1", 5),
+    new ResidentialBuilding("ЖК 'Центральний'", 400),
+    new ResidentialBuilding("ЖК 'Затишок'", 200)
+];
+
+const mainLine = new PowerLine(100, 1500); // 1500 грн за МВт
+
+function calculateBalance(isDay) {
+    let totalOutput = infrastructure.reduce((sum, el) => sum + el.getOutput(isDay), 0);
+    const timeLabel = isDay ? "День" : "Ніч";
+    
+    console.log(`--- Розрахунок для періоду: ${timeLabel} ---`);
+    console.log(`Власний баланс: ${totalOutput.toFixed(3)} МВт`);
+
+    if (totalOutput < 0) {
+        const needed = Math.abs(totalOutput);
+        const cost = needed * mainLine.pricePerMW;
+        console.log(`Статус: ДЕФІЦИТ. Необхідно закупити ${needed.toFixed(3)} МВт. Вартість: ${cost.toFixed(2)} грн.`);
+    } else {
+        const profit = totalOutput * mainLine.pricePerMW;
+        console.log(`Статус: НАДЛИШОК. Можна продати ${totalOutput.toFixed(3)} МВт. Прибуток: ${profit.toFixed(2)} грн.`);
+    }
+}
+
+calculateBalance(true);  // Розрахунок для дня
+calculateBalance(false); // Розрахунок для ночі
+    </script>
+</body>
+</html>
